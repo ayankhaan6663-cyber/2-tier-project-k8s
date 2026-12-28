@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AyaanKhan Academy</title>
+<style>
+  :root { --board:#14453d; --chalk:#f4f7f5; --ink:#14201d; --marker:#ffd23f; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Verdana, sans-serif; background:#fff; color:var(--ink); line-height:1.6; }
+  header { background:var(--board); color:var(--chalk); padding:4rem 1.25rem; border-bottom:10px solid #9a6b3f; }
+  h1, h2 { font-family:Georgia, serif; line-height:1.2; }
+  h1 { font-size:clamp(2.2rem,7vw,4rem); margin:0 0 .5rem; }
+  .wrap { max-width:720px; margin:auto; }
+  main { padding:1rem 1.25rem 3rem; }
+  ul { list-style:none; padding:0; }
+  li { display:flex; flex-wrap:wrap; justify-content:space-between; gap:.5rem; padding:.9rem 0; border-bottom:1px solid #cdd8d4; }
+  input, select, button { display:block; width:100%; font:inherit; padding:.7rem; margin:.3rem 0 1rem; border:2px solid var(--board); border-radius:4px; }
+  button { background:var(--marker); color:var(--ink); font-weight:bold; cursor:pointer; }
+  :focus-visible { outline:3px solid #e07a00; outline-offset:2px; }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>AyaanKhan Academy</h1>
+  <p>Small classes, patient teachers, and steady progress.</p>
+</div></header>
+<main class="wrap">
+  <h2>Our courses</h2>
+  <ul id="list"><li>Loading courses…</li></ul>
+  <h2>Ask about admission</h2>
+  <form id="form">
+    <label>Your name <input name="name" required maxlength="80"></label>
+    <label>Phone number <input name="phone" type="tel" required></label>
+    <label>Course <select name="course" id="course" required></select></label>
+    <button>Send enquiry</button>
+    <p id="msg" role="status"></p>
+  </form>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+fetch('/api/courses').then(r => r.json()).then(courses => {
+  $('list').innerHTML = courses.map(c => `<li><strong>${c.name}</strong><span>${c.level}, ${c.duration}</span></li>`).join('');
+  $('course').innerHTML = courses.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+}).catch(() => $('list').innerHTML = '<li>Courses could not load. Refresh the page.</li>');
+
+$('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  try {
+    const r = await fetch('/api/enquiries', { method:'POST', body: JSON.stringify(Object.fromEntries(new FormData(e.target))) });
+    const data = await r.json();
+    $('msg').textContent = data.message || data.error;
+    if (r.ok) e.target.reset();
+  } catch { $('msg').textContent = 'Could not send. Check your connection and try again.'; }
+});
+</script>
+</body>
+</html>
